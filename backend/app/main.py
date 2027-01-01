@@ -37,17 +37,19 @@ app.add_middleware(
         "http://127.0.0.1:5173",
         "http://localhost:4173",
         "http://127.0.0.1:4173",
-        # Vercel production and deployment domains
+
+        # Previous Vercel frontend domains
         "https://filesure-cin-q4yv.vercel.app",
         "https://filesure-cin-q4yv-git-main-atharva-alkunte-s-projects.vercel.app",
         "https://filesure-cin-q4yv-ehuiy6fhw-atharva-alkunte-s-projects.vercel.app",
+
+        # Current frontend domain
+        "https://filesure-cin-delta.vercel.app",
     ],
-    allow_origin_regex=r"^https://filesure-cin-q4yv(-[a-z0-9-]+)?\.vercel\.app$",
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
-
 
 @app.get("/")
 def root() -> dict[str, str]:

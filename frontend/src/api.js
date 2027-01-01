@@ -4,7 +4,23 @@ const API_BASE = RAW_API_BASE.replace(/\/+$/, '').replace(/\/api$/i, '');
 
 async function requestJson(path, options) {
   const url = `${API_BASE}${path}`;
-  const response = await fetch(url, options);
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch {
+    const isMixedContent =
+      typeof window !== 'undefined' &&
+      window.location.protocol === 'https:' &&
+      url.startsWith('http://');
+    if (isMixedContent) {
+      throw new Error(
+        `Blocked insecure HTTP request (${url}) from an HTTPS page. Use an https:// backend URL in VITE_API_BASE_URL and redeploy.`
+      );
+    }
+    throw new Error(
+      `Could not reach ${url}. Check that: (1) VITE_API_BASE_URL is the exact https:// backend URL, (2) the backend is running and awake (open ${API_BASE || window.location.origin}/api/health), and (3) the backend allows CORS from ${typeof window !== 'undefined' ? window.location.origin : 'this domain'}.`
+    );
+  }
 
   if (!response.ok) {
     let message = '';

@@ -1,3 +1,4 @@
+
 """FastAPI application entrypoint for the CIN & LLPIN Checker."""
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ app = FastAPI(
     version="1.0.0",
 )
 
+# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -35,6 +37,7 @@ app.add_middleware(
         "http://127.0.0.1:5173",
         "http://localhost:4173",
         "http://127.0.0.1:4173",
+        "https://filesure-cin-q4yv-git-main-atharva-alkunte-s-projects.vercel.app",
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
@@ -44,7 +47,10 @@ app.add_middleware(
 
 @app.get("/api/health")
 def health_check() -> dict[str, str]:
-    return {"status": "ok", "verification_mode": "format_only"}
+    return {
+        "status": "ok",
+        "verification_mode": "format_only",
+    }
 
 
 @app.get("/api/reference", response_model=ReferenceDataResponse)
@@ -63,10 +69,15 @@ def get_reference_data() -> ReferenceDataResponse:
 
 @app.post("/api/validate", response_model=ValidateResponse)
 def validate_identifiers(payload: ValidateRequest) -> ValidateResponse:
-    non_empty = [line for line in payload.inputs if line and line.strip()]
+    non_empty = [
+        line for line in payload.inputs
+        if line and line.strip()
+    ]
+
     if not non_empty:
         raise HTTPException(
             status_code=422,
             detail="Please provide at least one non-empty CIN or LLPIN.",
         )
+
     return validate_batch(payload.inputs)

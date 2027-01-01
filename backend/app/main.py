@@ -37,12 +37,26 @@ app.add_middleware(
         "http://127.0.0.1:5173",
         "http://localhost:4173",
         "http://127.0.0.1:4173",
+        # Vercel production and deployment domains
+        "https://filesure-cin-q4yv.vercel.app",
         "https://filesure-cin-q4yv-git-main-atharva-alkunte-s-projects.vercel.app",
+        "https://filesure-cin-q4yv-ehuiy6fhw-atharva-alkunte-s-projects.vercel.app",
     ],
+    allow_origin_regex=r"^https://filesure-cin-q4yv(-[a-z0-9-]+)?\.vercel\.app$",
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
+
+
+@app.get("/")
+def root() -> dict[str, str]:
+    return {
+        "status": "ok",
+        "service": "CIN & LLPIN Checker API",
+        "verification_mode": "format_only",
+        "health": "/api/health",
+    }
 
 
 @app.get("/api/health")

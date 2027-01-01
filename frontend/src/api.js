@@ -1,11 +1,10 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL || '').trim();
+// Strip trailing slashes and an accidental trailing "/api" segment so paths never double up.
+const API_BASE = RAW_API_BASE.replace(/\/+$/, '').replace(/\/api$/i, '');
 
-export async function validateIdentifiers(inputs) {
-  const response = await fetch(`${API_BASE}/api/validate`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ inputs }),
-  });
+async function requestJson(path, options) {
+  const url = `${API_BASE}${path}`;
+  const response = await fetch(url, options);
 
   if (!response.ok) {
     let message = '';
@@ -21,8 +20,12 @@ export async function validateIdentifiers(inputs) {
     }
 
     if (!message) {
-      if (response.status >= 500) {
-        message = `Backend error (${response.status}). Make sure the FastAPI server is running on http://127.0.0.1:8000.`;
+      if (response.status === 404) {
+        message = API_BASE
+          ? `Endpoint not found (404) at ${url}. Verify VITE_API_BASE_URL points to your deployed FastAPI backend.`
+          : `Endpoint not found (404) at ${url}. Set VITE_API_BASE_URL to your deployed FastAPI backend URL in Vercel and redeploy.`;
+      } else if (response.status >= 500) {
+        message = `Backend error (${response.status}) at ${url}. Make sure the FastAPI server is running.`;
       } else {
         message = `Request failed (${response.status})`;
       }
@@ -33,10 +36,14 @@ export async function validateIdentifiers(inputs) {
   return response.json();
 }
 
+export async function validateIdentifiers(inputs) {
+  return requestJson('/api/validate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ inputs }),
+  });
+}
+
 export async function fetchReferenceData() {
-  const response = await fetch(`${API_BASE}/api/reference`);
-  if (!response.ok) {
-    throw new Error(`Failed to load reference mappings (${response.status})`);
-  }
-  return response.json();
+  return requestJson('/api/reference');
 }

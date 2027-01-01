@@ -33,17 +33,13 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        # Local frontend
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:4173",
         "http://127.0.0.1:4173",
 
-        # Previous Vercel frontend domains
-        "https://filesure-cin-q4yv.vercel.app",
-        "https://filesure-cin-q4yv-git-main-atharva-alkunte-s-projects.vercel.app",
-        "https://filesure-cin-q4yv-ehuiy6fhw-atharva-alkunte-s-projects.vercel.app",
-
-        # Current frontend domain
+        # Production frontend
         "https://filesure-cin-delta.vercel.app",
     ],
     allow_credentials=False,
